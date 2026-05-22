@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Vuelos · Londres 2026</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f0f2f5;
+      color: #1a1a2e;
+      padding-bottom: 48px;
+    }
+    .header {
+      background: #0d1b3e;
+      color: white;
+      padding: 48px 16px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+    }
+    .back-btn {
+      display: inline-block;
+      color: rgba(255,255,255,0.45);
+      text-decoration: none;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+    .header-title { font-size: 25px; font-weight: 800; }
+    .header-subtitle { font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 3px; }
+
+    /* FLIGHT CARD */
+    .section { margin-top: 24px; }
+    .section-label {
+      padding: 0 16px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #6c757d;
+    }
+    .flight-card {
+      margin: 0 16px 12px;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.1);
+    }
+    .flight-header {
+      background: linear-gradient(135deg, #1a3a6e, #0d1b3e);
+      padding: 16px 18px;
+      color: white;
+    }
+    .flight-number {
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0.65;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+    .flight-route {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .flight-airport { text-align: center; }
+    .flight-iata { font-size: 28px; font-weight: 800; }
+    .flight-city { font-size: 11px; opacity: 0.65; margin-top: 2px; }
+    .flight-time { font-size: 20px; font-weight: 700; margin-top: 4px; }
+    .flight-arrow-wrap { flex: 1; text-align: center; }
+    .flight-arrow-line {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .flight-arrow-line span { font-size: 20px; }
+    .flight-line {
+      flex: 1;
+      height: 1px;
+      background: rgba(255,255,255,0.25);
+    }
+    .flight-duration {
+      font-size: 11px;
+      opacity: 0.6;
+      text-align: center;
+      margin-top: 6px;
+    }
+    .flight-body {
+      background: white;
+      padding: 14px 18px;
+    }
+    .flight-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #f0f2f5;
+      font-size: 13px;
+    }
+    .flight-row:last-child { border-bottom: none; }
+    .flight-row-label { color: #6c757d; font-size: 12px; }
+    .flight-row-value { font-weight: 600; }
+    .flight-row-value.red { color: #c8102e; }
+    .flight-row-value.green { color: #1a7a45; }
+    .flight-badge {
+      display: inline-block;
+      background: #fff0f0;
+      color: #c8102e;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* APARTMENT CARD */
+    .apt-card {
+      background: white;
+      border-radius: 14px;
+      padding: 16px;
+      margin: 0 16px 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .apt-icon {
+      font-size: 24px;
+      width: 48px;
+      height: 48px;
+      background: #eef3ff;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .apt-name { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .apt-address { font-size: 13px; color: #6c757d; line-height: 1.5; }
+    .apt-maps-btn {
+      display: inline-block;
+      margin-top: 8px;
+      background: #eef3ff;
+      color: #1a3a6e;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      text-decoration: none;
+    }
+
+    /* TRANSPORT CARDS */
+    .transport-card {
+      background: white;
+      border-radius: 14px;
+      padding: 16px;
+      margin: 0 16px 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+    .transport-card.recommended {
+      border: 2px solid #1a7a45;
+    }
+    .transport-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .transport-name { font-size: 15px; font-weight: 700; }
+    .transport-badge-rec {
+      background: #e8fff2;
+      color: #1a7a45;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+    .transport-badge-alt {
+      background: #f0f2f5;
+      color: #6c757d;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+    .transport-steps { margin-bottom: 12px; }
+    .transport-step {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 5px 0;
+      font-size: 13px;
+    }
+    .step-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #f0f2f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .step-text { line-height: 1.5; padding-top: 2px; }
+    .step-text strong { font-weight: 600; }
+    .step-text small { color: #6c757d; font-size: 11px; display: block; }
+    .transport-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .meta-chip {
+      background: #f0f2f5;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #1a1a2e;
+    }
+    .meta-chip.green { background: #e8fff2; color: #1a7a45; }
+    .meta-chip.blue { background: #e8f4fd; color: #0066cc; }
+
+    /* WARNING BOX */
+    .warning-box {
+      background: linear-gradient(135deg, #fff0f0, #ffe8e8);
+      border: 1px solid #ffccd8;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin: 0 16px 12px;
+      font-size: 13px;
+      color: #9e0030;
+      line-height: 1.6;
+    }
+    .warning-box strong { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+
+    /* TIMELINE */
+    .timeline-card {
+      background: white;
+      border-radius: 14px;
+      padding: 16px;
+      margin: 0 16px 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+    .timeline-title { font-size: 14px; font-weight: 700; margin-bottom: 14px; }
+    .tl-step {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+    .tl-time {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0d1b3e;
+      width: 46px;
+      flex-shrink: 0;
+      padding-top: 2px;
+    }
+    .tl-dot-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .tl-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #c8102e;
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+    .tl-dot.green { background: #1a7a45; }
+    .tl-dot.blue { background: #0066cc; }
+    .tl-line {
+      width: 2px;
+      flex: 1;
+      background: #e9ecef;
+      min-height: 20px;
+      margin: 3px 0;
+    }
+    .tl-content { flex: 1; }
+    .tl-label { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+    .tl-desc { font-size: 12px; color: #6c757d; line-height: 1.45; }
+
+    .info-box {
+      background: #e8f4fd;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 0 16px 12px;
+      font-size: 13px;
+      color: #0066cc;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <a href="index.html" class="back-btn">← Inicio</a>
+    <div class="header-title">Vuelos</div>
+    <div class="header-subtitle">easyJet · EZY2366 · EZY8017</div>
+  </header>
+
+  <!-- APARTAMENTO -->
+  <div class="section">
+    <div class="section-label">🏠 Alojamiento</div>
+    <div class="apt-card">
+      <div class="apt-icon">🏠</div>
+      <div>
+        <div class="apt-name">Apartamento</div>
+        <div class="apt-address">162 New Cavendish Street<br>London W1W 6YS<br><span style="font-size:11px;color:#adb5bd;">Marylebone · Oxford Street</span></div>
+        <a href="https://www.google.com/maps/search/?api=1&query=162+New+Cavendish+Street+London+W1W+6YS" class="apt-maps-btn" target="_blank" rel="noopener">📍 Ver en Google Maps ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- VUELO IDA -->
+  <div class="section">
+    <div class="section-label">✈️ Vuelo de ida — Viernes 22 mayo</div>
+
+    <div class="flight-card">
+      <div class="flight-header">
+        <div class="flight-number">✈ EZY2366 · easyJet</div>
+        <div class="flight-route">
+          <div class="flight-airport">
+            <div class="flight-iata">MAD</div>
+            <div class="flight-city">Madrid T1</div>
+            <div class="flight-time">16:50</div>
+          </div>
+          <div class="flight-arrow-wrap">
+            <div class="flight-arrow-line">
+              <div class="flight-line"></div>
+              <span>✈</span>
+              <div class="flight-line"></div>
+            </div>
+            <div class="flight-duration">2h 20min</div>
+          </div>
+          <div class="flight-airport">
+            <div class="flight-iata">LTN</div>
+            <div class="flight-city">Londres Luton</div>
+            <div class="flight-time">18:10</div>
+          </div>
+        </div>
+      </div>
+      <div class="flight-body">
+        <div class="flight-row">
+          <span class="flight-row-label">Fecha</span>
+          <span class="flight-row-value">Viernes 22 de mayo 2026</span>
+        </div>
+        <div class="flight-row">
+          <span class="flight-row-label">Salida</span>
+          <span class="flight-row-value">16:50 — Madrid T1</span>
+        </div>
+        <div class="flight-row">
+          <span class="flight-row-label">Llegada</span>
+          <span class="flight-row-value green">18:10 — Londres Luton</span>
+        </div>
+        <div class="flight-row">
+          <span class="flight-row-label">Aeropuerto de llegada</span>
+          <span class="flight-row-value">Londres Luton (LTN)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRANSPORTE IDA -->
+  <div class="section">
+    <div class="section-label">🚇 Del aeropuerto al apartamento</div>
+
+    <div class="info-box">
+      📍 Llegáis a las 18:10. Con recogida de equipaje, listos para salir ~18:35. Llegada al apartamento estimada: <strong>19:30–20:00</strong>
+    </div>
+
+    <div class="transport-card recommended">
+      <div class="transport-top">
+        <div class="transport-name">🚆 Thameslink + Metro</div>
+        <span class="transport-badge-rec">Recomendado</span>
+      </div>
+      <div class="transport-steps">
+        <div class="transport-step">
+          <div class="step-icon">🚌</div>
+          <div class="step-text">
+            <strong>Luton Airport → Luton Airport Parkway</strong>
+            <small>Shuttle bus · 10 min · ~£2.50</small>
+          </div>
+        </div>
+        <div class="transport-step">
+          <div class="step-icon">🚆</div>
+          <div class="step-text">
+            <strong>Luton Airport Parkway → London St Pancras</strong>
+            <small>Thameslink · 30 min · Sale cada 15-20 min · ~£17</small>
+          </div>
+        </div>
+        <div class="transport-step">
+          <div class="step-icon">🚇</div>
+          <div class="step-text">
+            <strong>St Pancras → Great Portland Street</strong>
+            <small>Metro Circle/H&C line · 3 paradas · 10 min</small>
+          </div>
+        </div>
+        <div class="transport-step">
+          <div class="step-icon">🚶</div>
+          <div class="step-text">
+            <strong>Great Portland Street → 162 New Cavendish St</strong>
+            <small>5 min a pie</small>
+          </div>
+        </div>
+      </div>
+      <div class="transport-meta">
+        <span class="meta-chip blue">⏱ ~55 min</span>
+        <span class="meta-chip green">💷 ~£20 por persona</span>
+        <span class="meta-chip">Contactless/Oyster</span>
+      </div>
+    </div>
+
+    <div class="transport-card">
+      <div class="transport-top">
+        <div class="transport-name">🚕 Taxi / Uber</div>
+        <span class="transport-badge-alt">Alternativa</span>
+      </div>
+      <div class="transport-steps">
+        <div class="transport-step">
+          <div class="step-icon">🚕</div>
+          <div class="step-text">
+            <strong>Luton Airport → 162 New Cavendish Street</strong>
+            <small>Directo, sin transbordos · Puede haber tráfico</small>
+          </div>
+        </div>
+      </div>
+      <div class="transport-meta">
+        <span class="meta-chip blue">⏱ 60–80 min</span>
+        <span class="meta-chip">💷 £65–85</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- VUELO VUELTA -->
+  <div class="section">
+    <div class="section-label">✈️ Vuelo de vuelta — Lunes 25 mayo</div>
+
+    <div class="flight-card">
+      <div class="flight-header">
+        <div class="flight-number">✈ EZY8017 · easyJet</div>
+        <div class="flight-route">
+          <div class="flight-airport">
+            <div class="flight-iata">LGW</div>
+            <div class="flight-city">Londres Gatwick T.Norte</div>
+            <div class="flight-time">17:00</div>
+          </div>
+          <div class="flight-arrow-wrap">
+            <div class="flight-arrow-line">
+              <div class="flight-line"></div>
+              <span>✈</span>
+              <div class="flight-line"></div>
+            </div>
+            <div class="flight-duration">2h 30min</div>
+          </div>
+          <div class="flight-airport">
+            <div class="flight-iata">MAD</div>
+            <div class="flight-city">Madrid T1</div>
+            <div class="flight-time">20:30</div>
+          </div>
+        </div>
+      </div>
+      <div class="flight-body">
+        <div class="flight-row">
+          <span class="flight-row-label">Fecha</span>
+          <span class="flight-row-value">Lunes 25 de mayo 2026</span>
+        </div>
+        <div class="flight-row">
+          <span class="flight-row-label">Salida</span>
+          <span class="flight-row-value">17:00 — Gatwick Terminal Norte</span>
+        </div>
+        <div class="flight-row">
+          <span class="flight-row-label">Llegada a Madrid</span>
+          <span class="flight-row-value">20:30 — Madrid T1</span>
+        </div>
+        <div class="flight-row">
+          <span class="flight-row-label">Apertura facturación</span>
+          <span class="flight-row-value green">14:30</span>
+        </div>
+        <div class="flight-row">
+          <span class="flight-row-label">Cierre facturación</span>
+          <span class="flight-row-value red">16:00 ⚠️</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="warning-box">
+      <strong>⚠️ Atención — Tiempos de salida</strong>
+      La facturación de equipaje cierra a las 16:00 (60 min antes del vuelo). Debéis estar en el aeropuerto de Gatwick antes de las 14:30. Salid del apartamento a las <strong>13:00 como máximo</strong>.
+    </div>
+  </div>
+
+  <!-- TRANSPORTE VUELTA -->
+  <div class="section">
+    <div class="section-label">🚇 Del apartamento al aeropuerto</div>
+
+    <div class="transport-card recommended">
+      <div class="transport-top">
+        <div class="transport-name">🚇 Metro + Gatwick Express</div>
+        <span class="transport-badge-rec">Recomendado</span>
+      </div>
+      <div class="transport-steps">
+        <div class="transport-step">
+          <div class="step-icon">🚶</div>
+          <div class="step-text">
+            <strong>162 New Cavendish St → Great Portland Street</strong>
+            <small>5 min a pie</small>
+          </div>
+        </div>
+        <div class="transport-step">
+          <div class="step-icon">🚇</div>
+          <div class="step-text">
+            <strong>Great Portland Street → London Victoria</strong>
+            <small>Metro Circle/H&C line · 4 paradas · ~15 min</small>
+          </div>
+        </div>
+        <div class="transport-step">
+          <div class="step-icon">🚆</div>
+          <div class="step-text">
+            <strong>Victoria → Gatwick Airport (Terminal Norte)</strong>
+            <small>Gatwick Express directo · Sin paradas · 30 min · Sale cada 15 min · ~£22</small>
+          </div>
+        </div>
+      </div>
+      <div class="transport-meta">
+        <span class="meta-chip blue">⏱ ~50 min</span>
+        <span class="meta-chip green">💷 ~£24 por persona</span>
+        <span class="meta-chip">Contactless/Oyster</span>
+      </div>
+    </div>
+
+    <div class="transport-card">
+      <div class="transport-top">
+        <div class="transport-name">🚕 Taxi / Uber</div>
+        <span class="transport-badge-alt">Alternativa</span>
+      </div>
+      <div class="transport-steps">
+        <div class="transport-step">
+          <div class="step-icon">🚕</div>
+          <div class="step-text">
+            <strong>162 New Cavendish Street → Gatwick T. Norte</strong>
+            <small>Directo · Puede haber tráfico a esa hora</small>
+          </div>
+        </div>
+      </div>
+      <div class="transport-meta">
+        <span class="meta-chip blue">⏱ 60–90 min</span>
+        <span class="meta-chip">💷 £65–90</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIMELINE LUNES -->
+  <div class="section">
+    <div class="section-label">📅 Horario del lunes — Vuelta a casa</div>
+
+    <div class="timeline-card">
+      <div class="timeline-title">Plan del día para no perder el vuelo</div>
+
+      <div class="tl-step">
+        <div class="tl-time">Mañana</div>
+        <div class="tl-dot-wrap"><div class="tl-dot green"></div><div class="tl-line"></div></div>
+        <div class="tl-content">
+          <div class="tl-label">Mañana libre</div>
+          <div class="tl-desc">Hyde Park o Brick Lane — ver el plan del día en la pestaña Lunes</div>
+        </div>
+      </div>
+
+      <div class="tl-step">
+        <div class="tl-time">12:30</div>
+        <div class="tl-dot-wrap"><div class="tl-dot"></div><div class="tl-line"></div></div>
+        <div class="tl-content">
+          <div class="tl-label">Volver al apartamento</div>
+          <div class="tl-desc">Recoger maletas y dejar el alojamiento</div>
+        </div>
+      </div>
+
+      <div class="tl-step">
+        <div class="tl-time">13:00</div>
+        <div class="tl-dot-wrap"><div class="tl-dot"></div><div class="tl-line"></div></div>
+        <div class="tl-content">
+          <div class="tl-label">Salida del apartamento</div>
+          <div class="tl-desc">A pie hasta Great Portland Street (5 min)</div>
+        </div>
+      </div>
+
+      <div class="tl-step">
+        <div class="tl-time">13:05</div>
+        <div class="tl-dot-wrap"><div class="tl-dot blue"></div><div class="tl-line"></div></div>
+        <div class="tl-content">
+          <div class="tl-label">Metro desde Great Portland Street</div>
+          <div class="tl-desc">Circle/H&C line hacia Victoria · ~15 min</div>
+        </div>
+      </div>
+
+      <div class="tl-step">
+        <div class="tl-time">13:20</div>
+        <div class="tl-dot-wrap"><div class="tl-dot blue"></div><div class="tl-line"></div></div>
+        <div class="tl-content">
+          <div class="tl-label">Gatwick Express desde Victoria</div>
+          <div class="tl-desc">Directo a Gatwick Terminal Norte · 30 min · ~£22</div>
+        </div>
+      </div>
+
+      <div class="tl-step">
+        <div class="tl-time">13:50</div>
+        <div class="tl-dot-wrap"><div class="tl-dot green"></div><div class="tl-line"></div></div>
+        <div class="tl-content">
+          <div class="tl-label">Llegada a Gatwick Terminal Norte ✓</div>
+          <div class="tl-desc">Con margen cómodo antes de la apertura de facturación</div>
+        </div>
+      </div>
+
+      <div class="tl-step">
+        <div class="tl-time">14:30</div>
+        <div class="tl-dot-wrap"><div class="tl-dot"></div><div class="tl-line"></div></div>
+        <div class="tl-content">
+          <div class="tl-label">Apertura facturación de equipaje</div>
+          <div class="tl-desc">Mostrador easyJet · Terminal Norte</div>
+        </div>
+      </div>
+
+      <div class="tl-step">
+        <div class="tl-time">16:00</div>
+        <div class="tl-dot-wrap"><div class="tl-dot"></div><div class="tl-line"></div></div>
+        <div class="tl-content">
+          <div class="tl-label">⚠️ Cierre de facturación</div>
+          <div class="tl-desc">No llegar después de esta hora</div>
+        </div>
+      </div>
+
+      <div class="tl-step">
+        <div class="tl-time">17:00</div>
+        <div class="tl-dot-wrap"><div class="tl-dot"></div></div>
+        <div class="tl-content">
+          <div class="tl-label">✈ Despegue EZY8017</div>
+          <div class="tl-desc">Gatwick → Madrid T1 · Llegada 20:30</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-box">
+      💡 Tip: Usad <strong>contactless o Apple/Google Pay</strong> directamente en los tornos del metro y en el shuttle bus de Luton — no hace falta comprar ningún billete por separado. El Gatwick Express sí conviene comprarlo online con antelación para ahorrar unos £5.
+    </div>
+  </div>
+
+</body>
+</html>
